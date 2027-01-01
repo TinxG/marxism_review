@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>马克思主义基本原理 · 期末精研书稿</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-tab="overview">
+  <!-- 顶部书稿栏与彩色书签 -->
+  <header class="book-header" role="banner">
+    <div class="header-inner">
+      <div class="brand-area">
+        <button id="sidebar-toggle" class="icon-btn" title="收起/展开左侧目录" aria-label="收起或展开左侧目录">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="3" y1="5" x2="17" y2="5"></line>
+            <line x1="3" y1="10" x2="17" y2="10"></line>
+            <line x1="3" y1="15" x2="17" y2="15"></line>
+          </svg>
+        </button>
+        <a href="#overview/intel" class="brand-title">
+          <span class="brand-badge">MARX · 2023</span>
+          <span class="brand-name">马克思主义基本原理</span>
+          <span class="brand-sub">期末精研书稿</span>
+        </a>
+      </div>
+
+      <!-- 顶部彩色书签导航（树形第一层） -->
+      <nav class="bookmark-bar" role="tablist" aria-label="顶层书签导航">
+        <button class="bookmark-tab" data-tab="overview" role="tab" aria-selected="true">
+          <span class="bm-ribbon"></span>
+          <span class="bm-index">I</span>
+          <span class="bm-label">复习资料总览</span>
+        </button>
+        <button class="bookmark-tab" data-tab="exams" role="tab" aria-selected="false">
+          <span class="bm-ribbon"></span>
+          <span class="bm-index">II</span>
+          <span class="bm-label">往年题与解析</span>
+          <span class="bm-count" id="tab-exams-count"></span>
+        </button>
+        <button class="bookmark-tab" data-tab="wiki" role="tab" aria-selected="false">
+          <span class="bm-ribbon"></span>
+          <span class="bm-index">III</span>
+          <span class="bm-label">Wiki 资料库</span>
+          <span class="bm-count" id="tab-wiki-count"></span>
+        </button>
+        <button class="bookmark-tab" data-tab="toolkit" role="tab" aria-selected="false">
+          <span class="bm-ribbon"></span>
+          <span class="bm-index">IV</span>
+          <span class="bm-label">方法·模板·计算</span>
+        </button>
+      </nav>
+
+      <!-- 右侧轻工具：背诵遮罩 + Ctrl+K 搜索 -->
+      <div class="header-tools">
+        <button id="recite-toggle" class="tool-pill" title="切换考前背诵遮罩模式（隐藏核心采分词，点击单项核对）">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M2 10s3.5-6 8-6 8 6 8 6-3.5 6-8 6-8-6-8-6z"/>
+            <circle cx="10" cy="10" r="2.5"/>
+          </svg>
+          <span class="tool-text">背诵遮罩</span>
+        </button>
+        <button id="search-trigger" class="tool-pill search-pill" title="全局快捷搜索 (Ctrl+K)">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="9" cy="9" r="6"/>
+            <line x1="13.5" y1="13.5" x2="17.5" y2="17.5" stroke-linecap="round"/>
+          </svg>
+          <span class="tool-text">检索</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主工作区：左侧树形侧栏 + 中央书稿与右侧随文批注 -->
+  <div class="book-shell" id="book-shell">
+    <aside class="left-sidebar" id="left-sidebar" aria-label="板块树形目录">
+      <div class="sidebar-sticky">
+        <div class="sidebar-header" id="sidebar-header"></div>
+        <div class="sidebar-tree" id="sidebar-tree"></div>
+      </div>
+    </aside>
+
+    <main class="book-main" id="book-main" tabindex="-1">
+      <div class="book-canvas" id="book-canvas">
+        <!-- 动态渲染当前视图（含中央书稿与齐平右侧随文批注） -->
+      </div>
+      <footer class="book-footer">
+        <div class="footer-inner">
+          <span>依据：期末复习资料（背诵版） · 2023版国家统编教材 · 2008–2025 历年期末真题</span>
+          <span>离线纯静态书稿版 · 按 <kbd>Ctrl+K</kbd> 随时检索 · 按 <kbd>Esc</kbd> 关闭浮窗</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 移动端遮罩 -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <!-- Wiki 悬停预览微卡片 -->
+  <div class="wiki-popover" id="wiki-popover" role="tooltip" aria-hidden="true"></div>
+
+  <!-- 全局快捷搜索弹窗 (Ctrl+K) -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="全局检索">
+    <div class="search-dialog">
+      <div class="search-input-row">
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="9" cy="9" r="6"/>
+          <line x1="13.5" y1="13.5" x2="17.5" y2="17.5" stroke-linecap="round"/>
+        </svg>
+        <input id="search-input" type="text" placeholder="搜索知识点、Wiki 概念、历年真题年份/题干、答题模板……" autocomplete="off" />
+        <button id="search-close" class="icon-btn" aria-label="关闭搜索">Esc</button>
+      </div>
+      <div class="search-filters" id="search-filters">
+        <button class="filter-chip active" data-scope="all">全部</button>
+        <button class="filter-chip" data-scope="overview">复习总览</button>
+        <button class="filter-chip" data-scope="wiki">Wiki 词条</button>
+        <button class="filter-chip" data-scope="exams">往年真题</button>
+        <button class="filter-chip" data-scope="toolkit">模板与方法</button>
+      </div>
+      <div class="search-results" id="search-results"></div>
+      <div class="search-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span>
+        <span><kbd>Enter</kbd> 直达</span>
+        <span><kbd>Esc</kbd> 关闭</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 统一数据容器初始化 -->
+  <script>
+    window.MARX_DATA = {
+      overview: null,
+      wiki: [],
+      exams: [],
+      examYearMeta: [],
+      mindmaps: {},
+      toolkit: null
+    };
+  </script>
+
+  <!-- 模块化数据层（纯静态 script，兼容直接双击 file:// 打开，零 CORS 问题） -->
+  <script src="data/overview.js"></script>
+  <script src="data/wiki.js"></script>
+  <script src="data/exams-phil.js"></script>
+  <script src="data/exams-econ.js"></script>
+  <script src="data/exams-misc.js"></script>
+  <script src="data/mindmaps.js"></script>
+  <script src="data/toolkit.js"></script>
+
+  <!-- 核心交互与渲染引擎 -->
+  <script src="js/mindmap.js"></script>
+  <script src="js/popover.js"></script>
+  <script src="js/renderers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
